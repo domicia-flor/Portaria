@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portaria - Sistema Completo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-purple-100 font-sans">
+
+<!-- Tela de Login -->
+<div id="login" class="flex items-center justify-center h-screen">
+  <div class="bg-white p-10 rounded-xl shadow-2xl w-96 transform transition duration-500 hover:scale-105">
+    <h2 class="text-3xl font-bold mb-6 text-center text-purple-700 animate-pulse">Bem-vindo!</h2>
+    <input type="text" placeholder="Usuário" id="user" class="w-full p-3 mb-4 border border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+    <input type="password" placeholder="Senha" id="pass" class="w-full p-3 mb-6 border border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+    <button onclick="showDashboard()" class="w-full bg-purple-600 text-white p-3 rounded-lg font-semibold shadow-lg hover:bg-purple-700 hover:shadow-xl transform hover:scale-105 transition">Entrar</button>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden h-screen flex">
+
+  <!-- Menu Lateral -->
+  <aside class="bg-purple-700 text-white w-64 p-6 flex flex-col shadow-xl">
+    <h2 class="text-2xl font-bold mb-6 text-center">Portaria</h2>
+    <button onclick="showSection('visitantes')" class="mb-2 hover:bg-purple-800 p-3 rounded-lg transition transform hover:scale-105 text-left">Visitantes</button>
+    <button onclick="showSection('prestadores')" class="mb-2 hover:bg-purple-800 p-3 rounded-lg transition transform hover:scale-105 text-left">Prestadores</button>
+    <button onclick="showSection('encomendas')" class="mb-2 hover:bg-purple-800 p-3 rounded-lg transition transform hover:scale-105 text-left">Encomendas</button>
+    <button onclick="showSection('relatorios')" class="mb-2 hover:bg-purple-800 p-3 rounded-lg transition transform hover:scale-105 text-left">Relatórios</button>
+    <button onclick="logout()" class="mt-auto bg-red-500 hover:bg-red-600 p-3 rounded-lg font-semibold shadow-lg transition transform hover:scale-105">Sair</button>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 p-8 overflow-auto">
+
+    <!-- Visitantes -->
+    <div id="visitantes" class="hidden">
+      <h2 class="text-2xl font-bold mb-4 text-purple-700">Cadastro de Visitantes</h2>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+        <input type="text" id="vNome" placeholder="Nome" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="vDocumento" placeholder="Documento" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="datetime-local" id="vEntrada" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="vBusca" placeholder="Buscar..." onkeyup="filterTable('visitantesList', 'vBusca')" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <button onclick="addVisitante()" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg shadow-lg transition transform hover:scale-105">Salvar</button>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-purple-200">
+            <th class="border px-4 py-2">Nome</th>
+            <th class="border px-4 py-2">Documento</th>
+            <th class="border px-4 py-2">Entrada</th>
+            <th class="border px-4 py-2">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="visitantesList"></tbody>
+      </table>
+    </div>
+
+    <!-- Prestadores -->
+    <div id="prestadores" class="hidden">
+      <h2 class="text-2xl font-bold mb-4 text-purple-700">Cadastro de Prestadores</h2>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+        <input type="text" id="pNome" placeholder="Nome" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="pEmpresa" placeholder="Empresa" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="pServico" placeholder="Serviço" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="pBusca" placeholder="Buscar..." onkeyup="filterTable('prestadoresList', 'pBusca')" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <button onclick="addPrestador()" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg shadow-lg transition transform hover:scale-105">Salvar</button>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-purple-200">
+            <th class="border px-4 py-2">Nome</th>
+            <th class="border px-4 py-2">Empresa</th>
+            <th class="border px-4 py-2">Serviço</th>
+            <th class="border px-4 py-2">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="prestadoresList"></tbody>
+      </table>
+    </div>
+
+    <!-- Encomendas -->
+    <div id="encomendas" class="hidden">
+      <h2 class="text-2xl font-bold mb-4 text-purple-700">Cadastro de Encomendas</h2>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+        <input type="text" id="eCodigo" placeholder="Código do Pacote" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <input type="text" id="eDestinatario" placeholder="Destinatário" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <select id="eStatus" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+          <option>Recebido</option>
+          <option>Retirado</option>
+        </select>
+        <input type="text" id="eBusca" placeholder="Buscar..." onkeyup="filterTable('encomendasList', 'eBusca')" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+        <button onclick="addEncomenda()" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg shadow-lg transition transform hover:scale-105">Salvar</button>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-purple-200">
+            <th class="border px-4 py-2">Código</th>
+            <th class="border px-4 py-2">Destinatário</th>
+            <th class="border px-4 py-2">Status</th>
+            <th class="border px-4 py-2">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="encomendasList"></tbody>
+      </table>
+    </div>
+
+    <!-- Relatórios -->
+    <div id="relatorios" class="hidden">
+      <h2 class="text-2xl font-bold mb-4 text-purple-700">Relatórios</h2>
+      <button onclick="downloadCSV()" class="bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg shadow-lg transition transform hover:scale-105 mb-4">Exportar CSV</button>
+      <p class="text-gray-700">Todos os registros adicionados no sistema podem ser exportados em CSV.</p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let visitantes = JSON.parse(localStorage.getItem('visitantes')) || [];
+let prestadores = JSON.parse(localStorage.getItem('prestadores')) || [];
+let encomendas = JSON.parse(localStorage.getItem('encomendas')) || [];
+
+function showDashboard() {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  showSection('visitantes');
+}
+
+function showSection(section) {
+  const sections = ['visitantes', 'prestadores', 'encomendas', 'relatorios'];
+  sections.forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(section).classList.remove('hidden');
+  renderTables();
+}
+
+function logout() {
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+
+// Funções CRUD e LocalStorage
+function saveStorage() {
+  localStorage.setItem('visitantes', JSON.stringify(visitantes));
+  localStorage.setItem('prestadores', JSON.stringify(prestadores));
+  localStorage.setItem('encomendas', JSON.stringify(encomendas));
+}
+
+function addVisitante() {
+  const nome = document.getElementById('vNome').value;
+  const doc = document.getElementById('vDocumento').value;
+  const entrada = document.getElementById('vEntrada').value;
+  if (!nome || !doc || !entrada) return alert('Preencha todos os campos!');
+  visitantes.push({nome, doc, entrada});
+  document.getElementById('vNome').value='';
+  document.getElementById('vDocumento').value='';
+  document.getElementById('vEntrada').value='';
+  saveStorage();
+  renderTables();
+}
+
+function addPrestador() {
+  const nome = document.getElementById('pNome').value;
+  const empresa = document.getElementById('pEmpresa').value;
+  const servico = document.getElementById('pServico').value;
+  if (!nome || !empresa || !servico) return alert('Preencha todos os campos!');
+  prestadores.push({nome, empresa, servico});
+  document.getElementById('pNome').value='';
+  document.getElementById('pEmpresa').value='';
+  document.getElementById('pServico').value='';
+  saveStorage();
+  renderTables();
+}
+
+function addEncomenda() {
+  const codigo = document.getElementById('eCodigo').value;
+  const dest = document.getElementById('eDestinatario').value;
+  const status = document.getElementById('eStatus').value;
+  if (!codigo || !dest || !status) return alert('Preencha todos os campos!');
+  encomendas.push({codigo, dest, status});
+  document.getElementById('eCodigo').value='';
+  document.getElementById('eDestinatario').value='';
+  document.getElementById('eStatus').value='Recebido';
+  saveStorage();
+  renderTables();
+}
+
+// Renderizar tabelas
+function renderTables() {
+  renderList('visitantesList', visitantes, ['nome','doc','entrada'], removeVisitante);
+  renderList('prestadoresList', prestadores, ['nome','empresa','servico'], removePrestador);
+  renderList('encomendasList', encomendas, ['codigo','dest','status'], removeEncomenda);
+}
+
+function renderList(tbodyId, list, fields, removeFunc) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML='';
+  list.forEach((item, i)=>{
+    const row = `<tr class="bg-white hover:bg-purple-50 transition">
+      ${fields.map(f=>`<td class="border px-4 py-2">${item[f]}</td>`).join('')}
+      <td class="border px-4 py-2 text-center">
+        <button onclick="${removeFunc.name}(${i})" class="bg-red-500 text-white px-2 rounded hover:bg-red-600">Remover</button>
+      </td>
+    </tr>`;
+    tbody.innerHTML += row;
+  });
+}
+
+// Remover registros
+function removeVisitante(i){visitantes.splice(i,1);saveStorage();renderTables();}
+function removePrestador(i){prestadores.splice(i,1);saveStorage();renderTables();}
+function removeEncomenda(i){encomendas.splice(i,1);saveStorage();renderTables();}
+
+// Filtro de busca
+function filterTable(tbodyId, inputId){
+  const filter = document.getElementById(inputId).value.toLowerCase();
+  const tbody = document.getElementById(tbodyId);
+  Array.from(tbody.getElementsByTagName("tr")).forEach(row=>{
+    row.style.display = Array.from(row.getElementsByTagName("td"))
+      .some(td=>td.textContent.toLowerCase().includes(filter)) ? "" : "none";
+  });
+}
+
+// Exportar CSV
+function downloadCSV(){
+  let csv = 'Tipo,Nome/Código,Documento/Empresa,Serviço/Destinatário,Entrada/Status\n';
+  visitantes.forEach(v=>csv+=`Visitante,${v.nome},${v.doc},-,${v.entrada}\n`);
+  prestadores.forEach(p=>csv+=`Prestador,${p.nome},${p.empresa},${p.servico},-\n`);
+  encomendas.forEach(e=>csv+=`Encomenda,${e.codigo},-,${e.dest},${e.status}\n`);
+  const blob = new Blob([csv],{type:'text/csv'});
+  const link = document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='relatorio_portaria.csv';
+  link.click();
+}
+
+// Inicializa tabelas
+renderTables();
+</script>
+
+</body>
+</html>
